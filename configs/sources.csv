@@ -1,0 +1,2 @@
+source_id,name,country,region_scope,source_type,base_url,active,adapter_name,poll_frequency_minutes,notes
+ceb_mu,CEB Mauritius,MU,mauritius,web_scrape,https://ceb.mu/customer-corner/power-outage-information,true,ceb,5,Primary CEB outage page - all districts embedded in single page

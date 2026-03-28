@@ -1,0 +1,75 @@
+app:
+  name: KotMoKouran
+  version: 0.1.0
+  timezone: Indian/Mauritius
+  debug: false
+
+paths:
+  data_raw: data/raw
+  data_normalized: data/normalized
+  data_curated: data/curated
+  data_exports: data/exports
+  state_dir: state
+  logs_dir: logs
+  db_file: state/kotmokouran.db
+
+scheduler:
+  fast_poll_minutes: 5
+  medium_poll_minutes: 15
+  daily_hour: 2
+  daily_minute: 0
+
+fetch:
+  timeout_seconds: 30
+  max_retries: 3
+  retry_wait_seconds: 5
+  user_agent: "KotMoKouran/0.1 (+https://github.com/kotmokouran)"
+
+matching:
+  fuzzy_threshold: 70
+  street_token_weight: 0.6
+  locality_weight: 0.3
+  district_weight: 0.1
+
+alerts:
+  cooldown_minutes: 60
+  quiet_hours_start: "22:00"
+  quiet_hours_end: "06:00"
+  daily_digest_hour: 7
+
+email:
+  enabled: false
+  smtp_host: ""
+  smtp_port: 587
+  smtp_user: ""
+  smtp_password: ""
+  from_address: "alerts@kotmokouran.local"
+  use_tls: true
+
+telegram:
+  enabled: false
+  bot_token: ""
+  default_chat_id: ""
+
+webhook:
+  enabled: false
+  default_url: ""
+  timeout_seconds: 10
+
+llm:
+  enabled: false
+  backend: ollama
+  base_url: "http://localhost:11434"
+  model_primary: "qwen2.5:7b-instruct"
+  model_fallback: "llama3.1:8b-instruct"
+  timeout_seconds: 45
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8501"
+
+admin:
+  port: 8501

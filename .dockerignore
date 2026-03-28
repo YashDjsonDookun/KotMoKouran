@@ -1,0 +1,62 @@
+# VCS & editors
+.git
+.gitignore
+.github
+.cursor
+.vscode
+.idea
+*.swp
+*.swo
+.DS_Store
+
+# Python (deps installed in image; caches not needed)
+.venv
+venv
+__pycache__
+**/__pycache__
+*.py[cod]
+*$py.class
+*.egg-info
+.pytest_cache
+.mypy_cache
+.ruff_cache
+htmlcov
+.coverage
+coverage.xml
+dist
+
+# Local runtime at repo root only (/ = context root; compose mounts these)
+/data
+/state
+/logs
+/scripts
+
+# Secrets (use compose env_file / runtime env)
+.env
+.env.*
+!.env.example
+
+# PWA — reinstall + rebuild inside Docker
+ui-pwa/node_modules
+ui-pwa/.next
+ui-pwa/out
+ui-pwa/.turbo
+ui-pwa/coverage
+ui-pwa/playwright-report
+ui-pwa/test-results
+ui-pwa/__tests__
+ui-pwa/e2e
+ui-pwa/jest.config.js
+ui-pwa/jest.setup.ts
+ui-pwa/playwright.config.ts
+ui-pwa/eslint.config.mjs
+
+# Repo areas at root not copied by Dockerfile
+/tests
+/docs
+/deploy
+
+# Dev entrypoints (not in image)
+/launch.sh
+/launch.ps1
+/Makefile

@@ -1,0 +1,1 @@
+event_id,source_id,source_url,country,territory,district,locality,street_text_raw,street_normalized,outage_type,status,title,description_raw,start_time,end_time_expected,notice_date,first_seen_at,last_seen_at,cleared_at,record_hash,parser_version

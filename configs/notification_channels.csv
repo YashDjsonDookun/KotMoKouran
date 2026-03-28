@@ -1,0 +1,4 @@
+channel_id,channel_type,active,cooldown_minutes,config_ref
+email_default,email,false,60,email
+telegram_default,telegram,false,30,telegram
+webhook_default,webhook,false,15,webhook

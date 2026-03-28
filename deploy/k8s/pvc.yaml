@@ -1,0 +1,15 @@
+# Single RWO volume shared by api + scheduler + admin in one Pod (SQLite).
+# For multi-node clusters use ReadWriteMany (e.g. NFS) only if you accept SQLite limits.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: kotmokouran-data
+  namespace: kotmokouran
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  # k3s / Rancher Desktop default
+  storageClassName: local-path

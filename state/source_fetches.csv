@@ -1,0 +1,1 @@
+fetch_id,source_id,url,fetched_at,http_status,duration_ms,content_hash,raw_file_path,parser_used,error_text

@@ -1,0 +1,67 @@
+services:
+  api:
+    build:
+      context: .
+      target: api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./configs:/app/configs:ro
+      - ./data:/app/data
+      - ./state:/app/state
+      - ./logs:/app/logs
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped
+
+  scheduler:
+    build:
+      context: .
+      target: scheduler
+    volumes:
+      - ./configs:/app/configs:ro
+      - ./data:/app/data
+      - ./state:/app/state
+      - ./logs:/app/logs
+    env_file:
+      - path: .env
+        required: false
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  pwa:
+    build:
+      context: .
+      target: pwa
+      args:
+        # Baked into the browser bundle; use a URL reachable from the user’s machine (not http://api:8000).
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  admin:
+    build:
+      context: .
+      target: admin
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./configs:/app/configs:ro
+      # data read-write: admin Sources/fetch + pipeline write under data/raw|normalized|curated|exports
+      - ./data:/app/data
+      # state + logs read-write: SQLite WAL, JSONL logging, pipeline logs
+      - ./state:/app/state
+      - ./logs:/app/logs
+    env_file:
+      - path: .env
+        required: false
+    depends_on:
+      - api
+    restart: unless-stopped

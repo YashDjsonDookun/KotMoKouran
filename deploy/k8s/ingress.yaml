@@ -1,0 +1,41 @@
+# k3s default: Traefik. Add hosts to /etc/hosts pointing at your ingress IP (or use *.sslip.io).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kotmokouran
+  namespace: kotmokouran
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: app.kotmokouran.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: kotmokouran-pwa
+                port:
+                  number: 3000
+    - host: api.kotmokouran.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: kotmokouran-api
+                port:
+                  number: 8000
+    - host: admin.kotmokouran.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: kotmokouran-admin
+                port:
+                  number: 8501

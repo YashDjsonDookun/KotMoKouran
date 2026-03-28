@@ -1,0 +1,13 @@
+rule_id,field,rule_type,pattern,replacement,weight,active
+1,street,abbreviation,Ave,Avenue,1.0,true
+2,street,abbreviation,Morc,Morcellement,1.0,true
+3,street,abbreviation,Rte,Route,1.0,true
+4,street,abbreviation,Rue,Rue,1.0,true
+5,street,abbreviation,Imp,Impasse,1.0,true
+6,street,abbreviation,Res,Résidence,1.0,true
+7,street,abbreviation,Cité,Cité,1.0,true
+8,street,strip,dans les environs de,,0.8,true
+9,street,strip,et les régions avoisinantes,,0.8,true
+10,street,strip,et les environs,,0.8,true
+11,street,strip,en partie,,0.9,true
+12,street,strip,une partie de,,0.9,true

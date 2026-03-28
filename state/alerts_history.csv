@@ -1,0 +1,1 @@
+alert_id,subscription_id,event_id,alert_type,payload_hash,sent_at,delivery_status,provider_response

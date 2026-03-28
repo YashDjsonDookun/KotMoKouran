@@ -1,0 +1,10 @@
+# Browser-visible API base URL (must be reachable from the user device).
+# After deploy, set this to your public API URL, e.g. https://api.example.com
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kotmokouran-pwa-env
+  namespace: kotmokouran
+data:
+  # Overridden at apply time via kustomize or kubectl patch; placeholder for local Ingress.
+  NEXT_PUBLIC_API_URL: "http://api.kotmokouran.local"

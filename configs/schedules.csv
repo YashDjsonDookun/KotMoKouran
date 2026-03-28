@@ -1,0 +1,6 @@
+job_id,job_name,cron_expr,enabled,priority,adapter_scope,notes
+fast_poll,Fast Poll - Active Outages,*/5 * * * *,true,1,ceb,Fetch+parse+dedup+match+alert every 5 minutes
+medium_poll,Medium Poll - Planned Outages,*/15 * * * *,true,2,ceb,Full district page refresh every 15 minutes
+daily_archive,Daily Archive & Compact,0 2 * * *,true,3,all,Archive old state and compact SQLite
+daily_digest,Daily Digest,0 7 * * *,true,4,all,Generate and send daily digest alerts
+health_check,Health Diagnostics,0 */6 * * *,true,5,all,Run health checks every 6 hours
