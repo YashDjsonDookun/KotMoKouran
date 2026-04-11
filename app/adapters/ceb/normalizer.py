@@ -100,6 +100,7 @@ def normalize_candidates(candidates: list[OutageCandidate]) -> list[OutageEvent]
         event.district = district
         event.locality = locality
         event.source_url = CEB_URL
+        event.description_raw = c.date_raw or ""
         event.record_hash = event.compute_record_hash()
         event.event_id = event.compute_event_key()
 

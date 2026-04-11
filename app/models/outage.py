@@ -65,11 +65,15 @@ class OutageEvent(BaseModel):
         time_bucket = ""
         if self.start_time:
             time_bucket = self.start_time.strftime("%Y-%m-%d-%H")
+        street_part = (self.street_normalized or self.street_text_raw or "").strip()
+        # Raw date line (CEB: set in normalizer) disambiguates rows that share
+        # district/locality/hour/street after normalization.
+        date_line = (self.description_raw or "").strip()
         payload = (
             f"{self.source_id}|{self.district}|{self.locality}|"
-            f"{self.outage_type.value}|{time_bucket}"
+            f"{self.outage_type.value}|{time_bucket}|{street_part}|{date_line}"
         )
-        return hashlib.sha256(payload.encode()).hexdigest()[:16]
+        return hashlib.sha256(payload.encode()).hexdigest()[:32]
 
 
 class EventVersion(BaseModel):

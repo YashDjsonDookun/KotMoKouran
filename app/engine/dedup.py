@@ -58,8 +58,14 @@ def deduplicate(
 ) -> DedupResult:
     result = DedupResult()
 
+    # Assign keys then collapse duplicate keys within this fetch (same logical row
+    # repeated, or parser overlap) so we never attempt two INSERTs for one event_id.
+    by_key: dict[str, OutageEvent] = {}
     for candidate in candidates:
         candidate.event_id = candidate.compute_event_key()
+        if candidate.event_id not in by_key:
+            by_key[candidate.event_id] = candidate
+    candidates = list(by_key.values())
 
     ids = [c.event_id for c in candidates]
     existing_map: dict[str, dict] = {}

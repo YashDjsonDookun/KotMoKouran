@@ -9,7 +9,7 @@ from pathlib import Path
 from app.core.config import get_settings
 from app.core.db import get_connection, init_db
 from app.core.logging import get_logger
-from app.engine.dedup import deduplicate
+from app.engine.dedup import deduplicate, detect_material_changes, find_existing_event
 from app.engine.versioning import create_version
 from app.engine.status import compute_status, mark_cleared_events
 from app.models.outage import OutageEvent
@@ -54,9 +54,22 @@ def run_pipeline(source: str = "ceb") -> dict:
             event.status = compute_status(event.start_time, event.end_time_expected, now)
             event.first_seen_at = now
             event.last_seen_at = now
-            _insert_event(conn, event)
-            create_version(conn, event, {}, result.raw_file_path)
-            stats["new"] += 1
+            try:
+                _insert_event(conn, event)
+                create_version(conn, event, {}, result.raw_file_path)
+                stats["new"] += 1
+            except sqlite3.IntegrityError as err:
+                msg = str(err).lower()
+                if "unique" not in msg or "event_id" not in msg:
+                    raise
+                existing = find_existing_event(conn, event.event_id)
+                if existing is None:
+                    logger.error("event_id_unique_no_row", event_id=event.event_id)
+                    raise
+                changes = detect_material_changes(existing, event)
+                _update_event(conn, event)
+                create_version(conn, event, changes, result.raw_file_path)
+                stats["updated"] += 1
 
         for event, changes in dedup_result.updated_events:
             event.status = compute_status(event.start_time, event.end_time_expected, now)
