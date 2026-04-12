@@ -107,6 +107,36 @@ The baseline app is usable with **register / login**, JWT sessions, and **operat
 
 See **[Auth & account roadmap](docs/planning/auth-and-account-roadmap.md)** for design notes and dependencies. **Alert email**, Web Push, and subscription UX are tracked in **[Notifications & subscriptions](docs/planning/notifications-subscriptions.md)**.
 
+## Authentication (overview)
+
+KotMoKouran uses **JWT access tokens** (HS256) for the API. The **PWA** stores the token in **localStorage** and sends `Authorization: Bearer <jwt>` on requests via `ui-pwa/lib/api.ts`. **Swagger** at `/docs` uses the same header through the **Authorize** button. **Admin** JSON routes accept either an **admin JWT** from `POST /auth/admin/token` or **`X-Admin-Api-Key`** when configured.
+
+**Full guide** (backend deps, PWA files, Swagger step-by-step, more diagrams): **[Authentication: backend, PWA, and Swagger](docs/features/authentication.md)**.
+
+```mermaid
+flowchart LR
+  subgraph pwa [Next.js PWA]
+    LS[localStorage token]
+    AF[lib/api.ts]
+    LS --> AF
+  end
+  subgraph api [FastAPI]
+    V[JWT verify / deps]
+  end
+  AF -->|Authorization Bearer| V
+```
+
+```mermaid
+sequenceDiagram
+  participant P as PWA or Swagger
+  participant A as FastAPI
+  P->>A: POST /auth/login
+  A-->>P: access_token
+  P->>A: GET /users/me or /addresses
+  Note over P,A: Header Authorization Bearer JWT
+  A-->>P: 200 JSON
+```
+
 ## Architecture
 
 | Layer | Stack |
@@ -116,7 +146,7 @@ See **[Auth & account roadmap](docs/planning/auth-and-account-roadmap.md)** for 
 | Frontend | Next.js PWA (TypeScript, Tailwind CSS) |
 | Admin | Streamlit (`ui-admin/`) — dashboard, ingestion, **Users & accounts**, config ([Admin console](docs/usage/admin-console.md)) |
 | Storage | SQLite (`state/`) + CSV logs (`state/`), raw/normalized data under `data/` |
-| Users | Email + password (Argon2), JWT sessions — see [Auth & users](docs/features/auth-users.md) |
+| Users | Email + password (Argon2), JWT — [Authentication](docs/features/authentication.md), [Auth & users](docs/features/auth-users.md) |
 
 **Open source and cost:** Core features use **FOSS libraries only**; you can run the stack without paid auth or database SaaS. See [Open-source stack](docs/architecture/open-source-stack.md). For production, set a long random **`KOTMOKOURAN_JWT_SECRET`** (see [`.env.example`](.env.example)) and serve the API over HTTPS.
 
@@ -133,10 +163,10 @@ Full docs live in [`docs/`](docs/); start with [`docs/index.md`](docs/index.md).
 | Install & config | [Installation](docs/setup/installation.md), [Configuration](docs/setup/configuration.md), [Docker](docs/setup/docker.md) |
 | Running the stack | [Launch scripts](docs/usage/launch.md), [CLI](docs/usage/cli.md) |
 | Admin UI | [Admin console](docs/usage/admin-console.md) — Streamlit pages including **Users & accounts** |
-| API | [REST API](docs/api/rest-api.md), [Webhooks](docs/api/webhooks.md) |
+| API | [REST API](docs/api/rest-api.md), [Authentication & Swagger](docs/features/authentication.md), [Webhooks](docs/api/webhooks.md) |
 | Operations | [Docker](docs/setup/docker.md), [Production checklist](docs/ops/production-deployment.md), [Kubernetes](docs/ops/kubernetes.md), [Scheduler](docs/ops/scheduler.md), [Monitoring](docs/ops/monitoring.md) |
 | Planning | [Notifications & subscriptions](docs/planning/notifications-subscriptions.md), [Auth & account roadmap](docs/planning/auth-and-account-roadmap.md) |
-| Users & auth | [Auth & users](docs/features/auth-users.md), [Open-source stack](docs/architecture/open-source-stack.md) |
+| Users & auth | [Authentication](docs/features/authentication.md), [Auth & users](docs/features/auth-users.md), [Open-source stack](docs/architecture/open-source-stack.md) |
 | Security & privacy | [Privacy and trust](docs/security/privacy-and-trust.md), [SECURITY.md](SECURITY.md) |
 | Architecture | [Overview](docs/architecture/overview.md), [ADRs](docs/architecture/adr/ADR-001-pwa-over-native.md) |
 

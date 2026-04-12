@@ -37,6 +37,7 @@ All notable changes to KotMoKouran are recorded here. Versioning follows the `ap
 
 **Documentation**
 
+- [Authentication](../features/authentication.md): end-to-end auth (FastAPI, PWA, Swagger) with Mermaid diagrams; README authentication overview + diagrams; links from [REST API](../api/rest-api.md), [Auth & users](../features/auth-users.md), [PWA guide](../usage/pwa-guide.md), [Architecture overview](../architecture/overview.md), [docs index](../index.md).  
 - [Auth & account roadmap](../planning/auth-and-account-roadmap.md): planned forgot password, email verification, related hardening; README **Roadmap** section; links from [Auth & users](../features/auth-users.md), [REST API](../api/rest-api.md), [Privacy & trust](../security/privacy-and-trust.md), [docs index](../index.md).  
 - README: canonical DB path, destructive reset steps, ingestion/clearing summary, notifications roadmap link, FOSS stack, JWT secret, migration note for `default` user rows.  
 - [Auth & users](../features/auth-users.md), [Open-source stack](../architecture/open-source-stack.md).  

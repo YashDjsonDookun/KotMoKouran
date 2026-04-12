@@ -2,6 +2,8 @@
 
 Base URL: `http://<host>:<port>` (default port **8000**). JSON request/response unless noted. CORS allowed origins come from `api.cors_origins`.
 
+**Using protected routes:** see **[Authentication: backend, PWA, and Swagger](../features/authentication.md)** for how JWTs are issued, how the Next.js app sends `Authorization: Bearer`, and how to use **Swagger** (`/docs`) with **Authorize** (user vs admin tokens).
+
 ## Authentication (`/auth`)
 
 | Method | Path | Description |

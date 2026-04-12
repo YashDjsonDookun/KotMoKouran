@@ -24,7 +24,7 @@ KotMoKouran splits responsibilities across four runtime services plus shared con
 
 ## Trust boundaries
 
-**End users** authenticate to the API with **JWTs** after register/login; they only access their own saved data. **Operators** use the Streamlit admin (port **8501**) and optional **admin JSON** routes on the API (`/runs`, `/jobs/run/*`, …) with a separate admin secret or Bearer admin token. Restrict who can reach **8501** and protect **8000** in production (HTTPS, firewall, VPN). See [Auth & users](../features/auth-users.md) and [Admin console](../usage/admin-console.md).
+**End users** authenticate to the API with **JWTs** after register/login; they only access their own saved data. **Operators** use the Streamlit admin (port **8501**) and optional **admin JSON** routes on the API (`/runs`, `/jobs/run/*`, …) with a separate admin secret or Bearer admin token. Restrict who can reach **8501** and protect **8000** in production (HTTPS, firewall, VPN). See [Authentication](../features/authentication.md), [Auth & users](../features/auth-users.md), and [Admin console](../usage/admin-console.md).
 
 ## Extension points
 

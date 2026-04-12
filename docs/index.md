@@ -53,7 +53,7 @@ PWA-first power outage monitoring for Mauritius. Data is sourced from CEB ([ceb.
 
 ## API and adapters
 
-- [REST API](api/rest-api.md)
+- [REST API](api/rest-api.md) — route tables; use with [Authentication](features/authentication.md) for Bearer / Swagger
 - [Webhooks](api/webhooks.md)
 - [CEB adapter](adapters/ceb.md)
 - [Adding adapters](adapters/adding-adapters.md)
@@ -65,6 +65,7 @@ PWA-first power outage monitoring for Mauritius. Data is sourced from CEB ([ceb.
 
 ## Features
 
+- [Authentication](features/authentication.md) — **end-to-end**: FastAPI JWTs, PWA `localStorage` + `api.ts`, **Swagger `/docs`** step-by-step, Mermaid flows  
 - [Auth & users](features/auth-users.md) — sign up, log in, JWT, per-user saved data
 - [Address matching](features/address-matching.md) — matching QA and saved addresses
 - [Alerts](features/alerts.md)

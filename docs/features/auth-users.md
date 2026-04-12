@@ -1,5 +1,7 @@
 # Users, sign up, and log in
 
+**Technical walkthrough** (API validation, PWA `session.ts` / `api.ts`, **Swagger `/docs`**): **[Authentication: backend, PWA, and Swagger](authentication.md)**.
+
 ## Guests vs signed-in users
 
 | Mode | Who | What you can do |

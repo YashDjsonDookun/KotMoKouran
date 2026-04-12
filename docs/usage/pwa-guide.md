@@ -8,6 +8,8 @@ The UI lives in `ui-pwa/` (Next.js 14). In development, open http://localhost:30
 
 When signed in, **Saved** includes **My districts** (up to five) used to sort **Home** and to expand relevant districts first in **Explorer**; each saved address links to an **outage history** timeline. On an outage **detail** page, **Watch updates** adds a per-outage watch (email alerts require SMTP to be enabled on the server—see [Alerts](../features/alerts.md)).
 
+For how the PWA stores the JWT and attaches it to API calls—and how that maps to FastAPI and Swagger—see **[Authentication: backend, PWA, and Swagger](../features/authentication.md)**.
+
 For how passwords, tokens, and saved addresses are protected—and what **operators** must configure for HTTPS and database safety—see **[Privacy, security, and trust](../security/privacy-and-trust.md)**.
 
 ## Production / LAN
