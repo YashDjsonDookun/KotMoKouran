@@ -66,3 +66,27 @@ class TestMarkClearedEvents:
         )
         cleared = mark_cleared_events(memory_db, {"e1"})
         assert cleared == 0
+
+    def test_skip_clear_when_identity_matches_fetch(self, memory_db):
+        """event_id can change while the same outage row is still on the source page."""
+        from app.models.outage import outage_identity_fingerprint
+
+        memory_db.execute(
+            """INSERT INTO outage_events (event_id, source_id, district, locality,
+               street_normalized, street_text_raw, start_time, status)
+               VALUES ('legacy_id', 'ceb_mu', 'Moka', 'Dagotiere',
+               'Rue A', 'Rue A', '2026-03-28T14:00:00+04:00', 'active')"""
+        )
+        fp = outage_identity_fingerprint(
+            "Moka", "Dagotiere", "Rue A", "Rue A", "2026-03-28T14:00:00+04:00"
+        )
+        cleared = mark_cleared_events(
+            memory_db,
+            {"new_key_on_page"},
+            fetch_identity_fingerprints=frozenset([fp]),
+        )
+        assert cleared == 0
+        row = memory_db.execute(
+            "SELECT status FROM outage_events WHERE event_id = 'legacy_id'"
+        ).fetchone()
+        assert row["status"] == "active"

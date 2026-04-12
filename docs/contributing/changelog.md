@@ -25,6 +25,32 @@ All notable changes to KotMoKouran are recorded here. Versioning follows the `ap
 
 ## Unreleased
 
-Nothing yet. Add bullet items under **Unreleased** during development, then move them into a dated version section at release time.
+**Added**
+
+- Streamlit **Users & accounts**: directory search/sort/filter, CSV export, Refresh; create user, edit districts, reset password, cascade delete (with confirm); sub-table filters; orphan search; operator roadmap expander.  
+- User accounts: `users` table, `POST /auth/register`, `/auth/login`, Argon2 password hashes, JWT access tokens (`auth` settings + `KOTMOKOURAN_JWT_SECRET`).  
+- `/addresses` and `/subscriptions` (except `POST /addresses/match`) require `Authorization: Bearer`.  
+- PWA: `/login`, `/register`, session strip, gated Saved and Alerts tabs; Home/Search/Explorer remain guest-accessible with copy that explains guest vs signed-in features.
+- **Preferred districts:** `users.preferred_districts`, `GET/PATCH /users/me`; PWA **My districts** on Saved; Home sort + Explorer default-open behavior when signed in.  
+- **Address outage history:** `GET /addresses/{id}/history`; PWA `/saved/[addressId]`.  
+- **Watched outages:** `watched_events`, `watch_notification_log`, `GET/POST/DELETE /watches`; PWA **Watch updates** on outage detail; dispatcher sends account email after subscriptions when SMTP is enabled (see [Alerts](../features/alerts.md)).
+
+**Documentation**
+
+- [Auth & account roadmap](../planning/auth-and-account-roadmap.md): planned forgot password, email verification, related hardening; README **Roadmap** section; links from [Auth & users](../features/auth-users.md), [REST API](../api/rest-api.md), [Privacy & trust](../security/privacy-and-trust.md), [docs index](../index.md).  
+- README: canonical DB path, destructive reset steps, ingestion/clearing summary, notifications roadmap link, FOSS stack, JWT secret, migration note for `default` user rows.  
+- [Auth & users](../features/auth-users.md), [Open-source stack](../architecture/open-source-stack.md).  
+- [Notifications & subscriptions plan](../planning/notifications-subscriptions.md): email first, zero-cost SMTP note.  
+- [CEB adapter](../adapters/ceb.md): clearing behavior and identity fingerprint; [Alerts](../features/alerts.md): channel priorities and watch emails.  
+- [REST API](../api/rest-api.md): auth, protected routes, `/users/me`, `/watches`, address history.  
+- README and [Production deployment](../ops/production-deployment.md): first-boot checklist for a new server.  
+- [Privacy, security, and trust](../security/privacy-and-trust.md) and root [SECURITY.md](../../SECURITY.md): honest description of Argon2, JWT, per-user API scoping, SQLite storage of address text, operator duties, vulnerability reporting.  
+- Streamlit admin: env password gate (`KOTMOKOURAN_ADMIN_PASSWORD`, optional `KOTMOKOURAN_ADMIN_REQUIRE_PASSWORD`); docs and `.env.example` updated.  
+- Streamlit entry renamed to `ui-admin/streamlit_app/main.py` so `import app` resolves to the KotMoKouran package.  
+- FastAPI admin JSON routes: optional **`X-Admin-Api-Key`** (`KOTMOKOURAN_ADMIN_API_KEY`, `KOTMOKOURAN_ADMIN_REQUIRE_API_KEY`) and/or **Bearer** admin JWT from **`POST /auth/admin/token`** (secret = admin password and/or API key); OpenAPI **`/docs`** documents both; `admin_api.access_token_expire_minutes` in YAML. `api_env.admin_api_headers()` for Streamlit-side HTTP.  
+- README, `.env.example`, [REST API](../api/rest-api.md), [Configuration](../setup/configuration.md), [Auth & users](../features/auth-users.md), [Admin console](../usage/admin-console.md), and production/privacy docs updated for the admin token flow.  
+- README, [docs index](../index.md), [Architecture overview](../architecture/overview.md), [Auth & users](../features/auth-users.md), [Privacy & trust](../security/privacy-and-trust.md): **Users & accounts** admin panel (12 pages), trust boundaries, operator CRUD risks; admin-console **Users & accounts** section expanded.
+
+Add bullet items under **Unreleased** during development, then move them into a dated version section at release time.
 
 Follow [Keep a Changelog](https://keepachangelog.com/) section names where practical: **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed**, **Security**.

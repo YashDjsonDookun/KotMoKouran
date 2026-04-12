@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { Bell, Mail, Send, Globe, Plus, Power, PowerOff } from "lucide-react";
+import { useAuth } from "@/components/AuthProvider";
 import {
   fetchSubscriptions,
   fetchAlertHistory,
@@ -21,6 +22,7 @@ const channelIcons: Record<string, typeof Mail> = {
 };
 
 export default function AlertsPage() {
+  const { session } = useAuth();
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<{
@@ -32,11 +34,13 @@ export default function AlertsPage() {
   const { data: subs, isLoading: loadingSubs } = useQuery({
     queryKey: ["subscriptions"],
     queryFn: fetchSubscriptions,
+    enabled: !!session,
   });
 
   const { data: addresses, isLoading: loadingAddr } = useQuery({
     queryKey: ["addresses"],
     queryFn: fetchSavedAddresses,
+    enabled: !!session,
   });
 
   const { data: history, isLoading: loadingHistory } = useQuery({
@@ -62,12 +66,40 @@ export default function AlertsPage() {
   const activeAddresses =
     addresses?.filter((a) => a.active !== false) ?? [];
 
+  if (!session) {
+    return (
+      <div className="space-y-4 py-6 text-center">
+        <h1 className="text-xl font-bold">Alerts</h1>
+        <p className="text-sm text-gray-500 max-w-sm mx-auto leading-relaxed">
+          Subscriptions use your saved addresses and require an account. Anyone can browse outages without
+          signing in—use <strong className="text-gray-600 dark:text-gray-300">Home</strong>,{" "}
+          <strong className="text-gray-600 dark:text-gray-300">Search</strong>, or{" "}
+          <strong className="text-gray-600 dark:text-gray-300">Explorer</strong>. (Telegram support is planned.)
+        </p>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Link
+            href="/login"
+            className="inline-block rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-2 text-sm font-medium"
+          >
+            Log in
+          </Link>
+          <Link
+            href="/register"
+            className="inline-block rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
+          >
+            Sign up
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <header className="py-2">
         <h1 className="text-xl font-bold">Alerts</h1>
         <p className="text-sm text-gray-500">
-          Subscribe to outage alerts for a saved address (email, Telegram, or webhook).
+          Subscribe to outage alerts for a saved address (email or webhook; Telegram later).
         </p>
       </header>
 
@@ -146,7 +178,7 @@ export default function AlertsPage() {
                     }
                   >
                     <option value="email">Email</option>
-                    <option value="telegram">Telegram (chat id)</option>
+                    <option value="telegram">Telegram (optional / advanced)</option>
                     <option value="webhook">Webhook URL</option>
                   </select>
                 </label>

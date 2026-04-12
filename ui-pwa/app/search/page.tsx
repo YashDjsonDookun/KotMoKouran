@@ -24,7 +24,7 @@ export default function SearchPage() {
       <header className="py-2">
         <h1 className="text-xl font-bold">Search</h1>
         <p className="text-sm text-gray-500">
-          Check if there is a power outage near your address
+          Check if there is a power outage near your address (works as a guest—no sign-in required).
         </p>
       </header>
 

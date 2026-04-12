@@ -29,7 +29,7 @@ serve-api: venv
 	$(PYTHON) -m uvicorn app.api.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir app
 
 serve-admin: venv
-	$(VENV_DIR)/bin/streamlit run ui-admin/streamlit_app/app.py --server.port 8501
+	$(VENV_DIR)/bin/streamlit run ui-admin/streamlit_app/main.py --server.port 8501
 
 serve-pwa:
 	cd ui-pwa && $(NPM) run dev

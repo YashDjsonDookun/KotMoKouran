@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, BackgroundTasks
+from fastapi import APIRouter, BackgroundTasks, Depends
 
+from app.api.deps import verify_admin_access
 from app.core.db import get_connection
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(verify_admin_access)])
 
 
 @router.post("/jobs/run/{job_id}")

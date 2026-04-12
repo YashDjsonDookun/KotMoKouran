@@ -4,6 +4,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { Providers } from "@/components/Providers";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { ClientRoot } from "@/components/ClientRoot";
+import { AuthSessionStrip } from "@/components/AuthSessionStrip";
 import { DataStatusBar } from "@/components/DataStatusBar";
 
 export const metadata: Metadata = {
@@ -64,6 +65,7 @@ export default function RootLayout({
           <ClientRoot>
             <OfflineBanner />
             <main className="container mx-auto px-4 py-4 max-w-2xl">
+              <AuthSessionStrip />
               <DataStatusBar />
               {children}
             </main>

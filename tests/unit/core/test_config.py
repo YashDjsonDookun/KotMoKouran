@@ -35,6 +35,12 @@ def test_load_missing_file():
     assert s.app.name == "KotMoKouran"
 
 
+def test_admin_api_key_from_env(monkeypatch):
+    monkeypatch.setenv("KOTMOKOURAN_ADMIN_API_KEY", "cfg-test-admin-key")
+    s = load_settings("/nonexistent/path.yaml")
+    assert s.admin_api.api_key.get_secret_value() == "cfg-test-admin-key"
+
+
 def test_resolve_paths():
     s = Settings()
     root = Path("/tmp/test")

@@ -11,7 +11,7 @@ After `make install` (or manual venv + `cd ui-pwa && npm install`):
 | `make test-frontend` | `npm test` in `ui-pwa/` |
 | `make test-e2e` | `npx playwright test` in `ui-pwa/` |
 
-Pytest uses coverage with an **85%** floor (`pyproject.toml` `addopts`). Playwright may need dev servers running; see below.
+Pytest uses coverage with an **85%** floor (`pyproject.toml` `addopts`). For a faster loop while editing, run `pytest path/to/test_file.py --no-cov`. Playwright may need dev servers running; see below.
 
 ## Verification script (`scripts/verify-tests.sh`)
 

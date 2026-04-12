@@ -241,7 +241,7 @@ function Invoke-Dev {
     $pids += $sched.Id
 
     Write-Log "Starting Streamlit admin on :$AdminPort..."
-    $admin = Start-Process -FilePath $script:VenvPython -ArgumentList "-m", "streamlit", "run", "ui-admin\streamlit_app\app.py", "--server.port", "$AdminPort", "--server.headless", "true" -WorkingDirectory $ScriptDir -PassThru -NoNewWindow
+    $admin = Start-Process -FilePath $script:VenvPython -ArgumentList "-m", "streamlit", "run", "ui-admin\streamlit_app\main.py", "--server.port", "$AdminPort", "--server.headless", "true" -WorkingDirectory $ScriptDir -PassThru -NoNewWindow
     $pids += $admin.Id
 
     Write-Log "Starting Next.js PWA on :$PwaPort..."

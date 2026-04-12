@@ -239,7 +239,7 @@ run_dev() {
     echo $! >> "$PIDS_FILE"
 
     log "Starting Streamlit admin on :${ADMIN_PORT}..."
-    "$PYTHON_CMD" -m streamlit run ui-admin/streamlit_app/app.py --server.port $ADMIN_PORT --server.headless true &
+    "$PYTHON_CMD" -m streamlit run ui-admin/streamlit_app/main.py --server.port $ADMIN_PORT --server.headless true &
     echo $! >> "$PIDS_FILE"
 
     log "Starting Next.js PWA on :${PWA_PORT}..."

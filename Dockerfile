@@ -53,4 +53,4 @@ RUN pip install --no-cache-dir streamlit
 COPY ui-admin/ ./ui-admin/
 
 EXPOSE 8501
-CMD ["streamlit", "run", "ui-admin/streamlit_app/app.py", "--server.port=8501", "--server.headless=true", "--server.address=0.0.0.0"]
+CMD ["streamlit", "run", "ui-admin/streamlit_app/main.py", "--server.port=8501", "--server.headless=true", "--server.address=0.0.0.0"]

@@ -12,7 +12,7 @@ from app.core.logging import get_logger
 from app.engine.dedup import deduplicate, detect_material_changes, find_existing_event
 from app.engine.versioning import create_version
 from app.engine.status import compute_status, mark_cleared_events
-from app.models.outage import OutageEvent
+from app.models.outage import OutageEvent, build_fetch_identity_fingerprints
 
 logger = get_logger("engine.pipeline")
 
@@ -85,8 +85,11 @@ def run_pipeline(source: str = "ceb") -> dict:
             )
             stats["unchanged"] += 1
 
-        active_ids = {e.event_id for e in events}
-        stats["cleared"] = mark_cleared_events(conn, active_ids)
+        active_ids = dedup_result.active_event_ids
+        page_fps = build_fetch_identity_fingerprints(events)
+        stats["cleared"] = mark_cleared_events(
+            conn, active_ids, fetch_identity_fingerprints=page_fps
+        )
 
     from app.matching.runner import run_matching
     run_matching()

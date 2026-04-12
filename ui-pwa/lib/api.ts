@@ -1,18 +1,59 @@
+import { getAccessToken } from "@/lib/session";
+
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(init?.headers as Record<string, string>),
+  };
+  const token = getAccessToken();
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...init?.headers,
-    },
+    headers,
   });
-  if (!res.ok) {
-    throw new Error(`API error ${res.status}: ${res.statusText}`);
-  }
   const text = await res.text();
+  if (!res.ok) {
+    let detail = `${res.status} ${res.statusText}`;
+    try {
+      const err = JSON.parse(text) as { detail?: string | unknown };
+      if (typeof err.detail === "string") detail = err.detail;
+      else if (err.detail != null) detail = JSON.stringify(err.detail);
+    } catch {
+      /* keep detail */
+    }
+    throw new Error(detail);
+  }
   return text ? JSON.parse(text) : (undefined as T);
+}
+
+export type AuthTokenResponse = {
+  access_token: string;
+  token_type: string;
+  user_id: string;
+  email: string;
+};
+
+export async function registerAccount(
+  email: string,
+  password: string
+): Promise<AuthTokenResponse> {
+  return apiFetch("/auth/register", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export async function loginAccount(
+  email: string,
+  password: string
+): Promise<AuthTokenResponse> {
+  return apiFetch("/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
 }
 
 export interface OutageEvent {
@@ -166,6 +207,50 @@ export const updateSubscriptionEnabled = (
 
 export const fetchAlertHistory = (): Promise<AlertDelivery[]> =>
   apiFetch("/alerts/history");
+
+export interface UserProfile {
+  user_id: string;
+  email: string;
+  preferred_districts: string[];
+}
+
+export const fetchMe = (): Promise<UserProfile> => apiFetch("/users/me");
+
+export const patchMe = (body: { preferred_districts: string[] }): Promise<UserProfile> =>
+  apiFetch("/users/me", { method: "PATCH", body: JSON.stringify(body) });
+
+export interface WatchedOutageRow {
+  watch_id: string;
+  event_id: string;
+  created_at: string;
+  event: OutageEvent | null;
+}
+
+export const fetchWatches = (): Promise<WatchedOutageRow[]> => apiFetch("/watches");
+
+export const addWatch = (eventId: string): Promise<WatchedOutageRow> =>
+  apiFetch("/watches", { method: "POST", body: JSON.stringify({ event_id: eventId }) });
+
+export const removeWatch = (eventId: string): Promise<void> =>
+  apiFetch(`/watches/${encodeURIComponent(eventId)}`, { method: "DELETE" });
+
+export interface AddressHistoryEntry {
+  event_id: string;
+  last_matched_at: string | null;
+  is_currently_relevant: boolean;
+  district: string;
+  locality: string;
+  status: string;
+  outage_type: string;
+  start_time: string | null;
+  end_time_expected: string | null;
+  cleared_at: string | null;
+}
+
+export const fetchAddressHistory = (
+  addressId: string
+): Promise<{ address: SavedAddress & { active?: number }; entries: AddressHistoryEntry[] }> =>
+  apiFetch(`/addresses/${encodeURIComponent(addressId)}/history`);
 
 export const fetchHealth = (): Promise<{ status: string; timestamp: string }> =>
   apiFetch("/health");

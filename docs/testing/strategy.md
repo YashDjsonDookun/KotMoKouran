@@ -2,8 +2,8 @@
 
 ## Pyramid
 
-1. **Unit** — Pure functions: CEB parser/normalizer/fetcher, dedup, versioning, status, matching confidence, alert helpers (`tests/unit/`).  
-2. **Integration** — FastAPI routes against a temporary DB, full pipeline with mocks (`tests/integration/`).  
+1. **Unit** — Pure functions: CEB parser/normalizer/fetcher, dedup, versioning, status, matching confidence, alert dispatcher (quiet hours, cooldown, **watch email** branch), preferred-district normalization (`tests/unit/`).  
+2. **Integration** — FastAPI routes against a temporary DB (including **auth**, **users/me**, **watches**, **address history**), full pipeline with mocks (`tests/integration/`).  
 3. **Frontend** — Jest + Testing Library for components and `lib` (`ui-pwa/__tests__/`).  
 4. **E2E** — Playwright for flows and PWA assets (`ui-pwa/e2e/`).
 

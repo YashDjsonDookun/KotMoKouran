@@ -83,6 +83,19 @@ Or manually:
 cd ui-pwa && npm test -- --passWithNoTests
 ```
 
+## Streamlit admin password
+
+The admin UI should not be anonymously reachable if Ingress exposes it. Create a secret (namespace must exist after `kubectl apply -k`):
+
+```bash
+kubectl create secret generic kotmokouran-secrets -n kotmokouran \
+  --from-literal=admin_password='replace-with-long-random-password' \
+  --from-literal=admin_api_key='replace-with-another-long-random-secret'
+kubectl rollout restart deployment/kotmokouran-backend -n kotmokouran
+```
+
+The Deployment mounts **`admin_password`** into **`KOTMOKOURAN_ADMIN_PASSWORD`** on the **admin** container and **`admin_api_key`** into **`KOTMOKOURAN_ADMIN_API_KEY`** on both **api** and **admin** (`optional: true` so apply works before the secret exists). Call admin JSON routes with header **`X-Admin-Api-Key`**. To **refuse** starting the admin UI without a password, add env **`KOTMOKOURAN_ADMIN_REQUIRE_PASSWORD=1`** to the admin container (e.g. Kustomize patch). For fail-closed API admin routes, add **`KOTMOKOURAN_ADMIN_REQUIRE_API_KEY=1`** on **api** — see [Admin security](../../docs/usage/admin-console.md#security-built-in-password-gate).
+
 ## Production notes
 
 - Replace hostnames and TLS (e.g. cert-manager + Let’s Encrypt).

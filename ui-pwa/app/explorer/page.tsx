@@ -3,16 +3,14 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { searchOutages } from "@/lib/api";
-import { DistrictAccordion } from "@/components/DistrictAccordion";
 import type { OutageEvent } from "@/lib/api";
-
-const DISTRICTS = [
-  "Black River", "Flacq", "Grand Port", "Moka",
-  "Pamplemousses", "Plaines Wilhems", "Port Louis",
-  "Riviere du Rempart", "Savanne", "Rodrigues",
-];
+import { DistrictAccordion } from "@/components/DistrictAccordion";
+import { useAuth } from "@/components/AuthProvider";
+import { DISTRICTS } from "@/lib/districts";
 
 export default function ExplorerPage() {
+  const { profile } = useAuth();
+  const preferred = profile?.preferred_districts ?? [];
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const { data: outages, isLoading } = useQuery({
@@ -42,7 +40,14 @@ export default function ExplorerPage() {
     <div className="space-y-6">
       <header className="py-2">
         <h1 className="text-xl font-bold">Outage Explorer</h1>
-        <p className="text-sm text-gray-500">Browse outages by district</p>
+        <p className="text-sm text-gray-500">
+          Browse outages by district (no account needed).
+          {preferred.length > 0 ? (
+            <span className="block text-xs text-brand-600 dark:text-brand-400 mt-1">
+              Your districts open first when they have outages — set them on Saved.
+            </span>
+          ) : null}
+        </p>
         <p className="text-xs text-gray-400 mt-1">
           Each card shows cut/back times at a glance; use <strong className="font-medium text-gray-500">More details</strong> for the full schedule, CEB wording, and streets. The arrow opens the full page.
         </p>
@@ -73,9 +78,11 @@ export default function ExplorerPage() {
               key={district}
               district={district}
               outages={grouped[district] || []}
-              defaultOpen={(grouped[district] || []).some(
-                (o) => o.status === "active"
-              )}
+              defaultOpen={
+                (grouped[district] || []).some((o) => o.status === "active") ||
+                (preferred.includes(district) &&
+                  (grouped[district] || []).length > 0)
+              }
             />
           ))}
         </div>

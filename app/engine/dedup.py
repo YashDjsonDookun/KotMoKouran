@@ -19,6 +19,14 @@ class DedupResult:
     def total(self) -> int:
         return len(self.new_events) + len(self.updated_events) + len(self.unchanged_events)
 
+    @property
+    def active_event_ids(self) -> set[str]:
+        """event_id values tied to the current source page after deduplication."""
+        ids: set[str] = {e.event_id for e in self.new_events}
+        ids |= {e.event_id for e, _ in self.updated_events}
+        ids |= {e.event_id for e in self.unchanged_events}
+        return ids
+
 
 def find_existing_event(
     conn: sqlite3.Connection, event_id: str

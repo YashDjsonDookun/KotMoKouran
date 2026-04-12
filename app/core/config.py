@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
@@ -107,6 +108,21 @@ class ApiConfig(BaseModel):
     cors_origins: list[str] = ["http://localhost:3000", "http://localhost:8501"]
 
 
+class AuthConfig(BaseModel):
+    """JWT auth for per-user saved addresses and subscriptions (FOSS: PyJWT + Argon2)."""
+
+    jwt_secret: SecretStr = SecretStr("dev-only-set-kotmokouran-jwt-secret-in-production")
+    access_token_expire_minutes: int = 60 * 24 * 7  # 7 days
+    password_min_length: int = 10
+
+
+class AdminApiConfig(BaseModel):
+    """HTTP admin routes (`/jobs/run/*`, `/runs`, `/parser/failures`). Key from env in production."""
+
+    api_key: SecretStr = SecretStr("")
+    access_token_expire_minutes: int = 720  # admin JWT from POST /auth/admin/token
+
+
 class Settings(BaseModel):
     app: AppConfig = AppConfig()
     paths: PathsConfig = PathsConfig()
@@ -118,6 +134,8 @@ class Settings(BaseModel):
     telegram: TelegramConfig = TelegramConfig()
     webhook: WebhookConfig = WebhookConfig()
     api: ApiConfig = ApiConfig()
+    auth: AuthConfig = AuthConfig()
+    admin_api: AdminApiConfig = AdminApiConfig()
 
     @property
     def project_root(self) -> Path:
@@ -137,9 +155,20 @@ class Settings(BaseModel):
 def load_settings(config_path: Path | str | None = None) -> Settings:
     path = Path(config_path) if config_path else _DEFAULT_CONFIG
     if not path.exists():
-        return Settings()
-    with open(path, encoding="utf-8") as f:
-        raw: dict[str, Any] = yaml.safe_load(f) or {}
+        raw: dict[str, Any] = {}
+    else:
+        with open(path, encoding="utf-8") as f:
+            raw = yaml.safe_load(f) or {}
+    env_jwt = os.environ.get("KOTMOKOURAN_JWT_SECRET", "").strip()
+    if env_jwt:
+        auth_block = dict(raw.get("auth") or {})
+        auth_block["jwt_secret"] = env_jwt
+        raw["auth"] = auth_block
+    env_admin_api = os.environ.get("KOTMOKOURAN_ADMIN_API_KEY", "").strip()
+    admin_block = dict(raw.get("admin_api") or {})
+    if env_admin_api:
+        admin_block["api_key"] = env_admin_api
+    raw["admin_api"] = admin_block
     return Settings(**raw)
 
 

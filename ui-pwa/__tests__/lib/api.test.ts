@@ -30,7 +30,7 @@ describe("API client", () => {
       statusText: "Internal Server Error",
     });
 
-    await expect(fetchHealth()).rejects.toThrow("API error 500");
+    await expect(fetchHealth()).rejects.toThrow(/500/);
   });
 
   it("fetchHealth returns status object", async () => {

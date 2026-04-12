@@ -22,6 +22,8 @@ Initialize the database if needed:
 docker compose run --rm api python -m app init-db
 ```
 
+The API container runs **`init_db` on startup** (FastAPI lifespan), so a fresh volume usually does not need a manual `init-db`. For **production**, pass **`KOTMOKOURAN_JWT_SECRET`** via Compose `environment` or an env file (see [`.env.example`](../../.env.example) and [Production checklist](../ops/production-deployment.md)). For the **admin** service, set **`KOTMOKOURAN_ADMIN_PASSWORD`** (and **`KOTMOKOURAN_ADMIN_REQUIRE_PASSWORD=1`**) in the same `.env` so port 8501 is not anonymously usable.
+
 ## Ports
 
 | Service | Host port | Notes |

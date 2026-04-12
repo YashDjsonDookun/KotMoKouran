@@ -1,6 +1,6 @@
 # Outage explorer
 
-The PWA explorer experience (`ui-pwa/app/explorer/page.tsx` and related components) browses outages by geography using the public API.
+The PWA explorer experience (`ui-pwa/app/explorer/page.tsx` and related components) browses outages by geography using the **public** outage API—**guests** do not need to sign in.
 
 ## Data source
 

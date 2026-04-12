@@ -43,6 +43,32 @@ CREATE TABLE IF NOT EXISTS event_versions (
     FOREIGN KEY (event_id) REFERENCES outage_events(event_id)
 );
 
+CREATE TABLE IF NOT EXISTS users (
+    user_id TEXT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    preferred_districts TEXT DEFAULT '[]'
+);
+
+CREATE TABLE IF NOT EXISTS watched_events (
+    watch_id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    event_id TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    UNIQUE(user_id, event_id),
+    FOREIGN KEY (user_id) REFERENCES users(user_id),
+    FOREIGN KEY (event_id) REFERENCES outage_events(event_id)
+);
+
+CREATE TABLE IF NOT EXISTS watch_notification_log (
+    log_id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    event_id TEXT NOT NULL,
+    alert_type TEXT NOT NULL,
+    sent_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS saved_addresses (
     address_id TEXT PRIMARY KEY,
     user_id TEXT DEFAULT 'default',
@@ -122,6 +148,8 @@ CREATE TABLE IF NOT EXISTS source_fetches (
     error_text TEXT DEFAULT ''
 );
 
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+CREATE INDEX IF NOT EXISTS idx_saved_addresses_user ON saved_addresses(user_id);
 CREATE INDEX IF NOT EXISTS idx_events_district ON outage_events(district);
 CREATE INDEX IF NOT EXISTS idx_events_status ON outage_events(status);
 CREATE INDEX IF NOT EXISTS idx_events_locality ON outage_events(locality);
@@ -132,12 +160,47 @@ CREATE INDEX IF NOT EXISTS idx_matches_event ON address_matches(event_id);
 CREATE INDEX IF NOT EXISTS idx_subs_address ON alert_subscriptions(address_id);
 CREATE INDEX IF NOT EXISTS idx_deliveries_sub ON alert_deliveries(subscription_id);
 CREATE INDEX IF NOT EXISTS idx_deliveries_sub_event ON alert_deliveries(subscription_id, event_id, delivery_status);
+CREATE INDEX IF NOT EXISTS idx_watches_user ON watched_events(user_id);
+CREATE INDEX IF NOT EXISTS idx_watches_event ON watched_events(event_id);
+CREATE INDEX IF NOT EXISTS idx_watch_log_user_event ON watch_notification_log(user_id, event_id);
 """
 
 
 def get_db_path() -> Path:
     settings = get_settings()
     return settings.project_root / settings.paths.db_file
+
+
+def _migrate_schema(conn: sqlite3.Connection) -> None:
+    """Apply additive schema changes for existing databases."""
+    user_cols = {row[1] for row in conn.execute("PRAGMA table_info(users)").fetchall()}
+    if "preferred_districts" not in user_cols:
+        conn.execute(
+            "ALTER TABLE users ADD COLUMN preferred_districts TEXT DEFAULT '[]'"
+        )
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS watched_events (
+            watch_id TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL,
+            event_id TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE(user_id, event_id),
+            FOREIGN KEY (user_id) REFERENCES users(user_id),
+            FOREIGN KEY (event_id) REFERENCES outage_events(event_id)
+        );
+        CREATE TABLE IF NOT EXISTS watch_notification_log (
+            log_id TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL,
+            event_id TEXT NOT NULL,
+            alert_type TEXT NOT NULL,
+            sent_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_watches_user ON watched_events(user_id);
+        CREATE INDEX IF NOT EXISTS idx_watches_event ON watched_events(event_id);
+        CREATE INDEX IF NOT EXISTS idx_watch_log_user_event ON watch_notification_log(user_id, event_id);
+        """
+    )
 
 
 def init_db(db_path: Path | str | None = None) -> None:
@@ -148,6 +211,7 @@ def init_db(db_path: Path | str | None = None) -> None:
     conn.execute("PRAGMA foreign_keys=ON")
     try:
         conn.executescript(_SCHEMA_SQL)
+        _migrate_schema(conn)
         conn.commit()
     finally:
         conn.close()

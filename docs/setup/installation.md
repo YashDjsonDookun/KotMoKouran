@@ -63,7 +63,7 @@ This creates `state/kotmokouran.db` and applies the schema from `app.core.db`.
 .venv/bin/python -m app.scheduler.runner
 
 # Admin console
-.venv/bin/streamlit run ui-admin/streamlit_app/app.py --server.port 8501 --server.headless true
+.venv/bin/streamlit run ui-admin/streamlit_app/main.py --server.port 8501 --server.headless true
 
 # PWA dev server
 cd ui-pwa && npm run dev

@@ -1,21 +1,42 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, History, FileText } from "lucide-react";
-import { fetchOutageDetail } from "@/lib/api";
+import { ArrowLeft, Bell, BellOff, History, FileText } from "lucide-react";
+import { addWatch, fetchOutageDetail, fetchWatches, removeWatch } from "@/lib/api";
 import { OutageCard } from "@/components/OutageCard";
+import { useAuth } from "@/components/AuthProvider";
 import { formatMauritiusDateTime } from "@/lib/outageTimes";
 
 export default function OutageDetailPage() {
   const params = useParams();
   const eventId = typeof params.eventId === "string" ? params.eventId : "";
+  const { session } = useAuth();
+  const queryClient = useQueryClient();
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["outage", eventId],
     queryFn: ({ signal }) => fetchOutageDetail(eventId, signal),
     enabled: Boolean(eventId),
+  });
+
+  const { data: watches } = useQuery({
+    queryKey: ["watches"],
+    queryFn: fetchWatches,
+    enabled: !!session,
+  });
+
+  const watching = watches?.some((w) => w.event_id === eventId) ?? false;
+
+  const watchMut = useMutation({
+    mutationFn: async () => {
+      if (watching) await removeWatch(eventId);
+      else await addWatch(eventId);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["watches"] });
+    },
   });
 
   return (
@@ -43,7 +64,41 @@ export default function OutageDetailPage() {
 
       {data?.event && (
         <>
-          <OutageCard outage={data.event} linkToDetail={false} />
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex-1 min-w-0">
+              <OutageCard outage={data.event} linkToDetail={false} />
+            </div>
+            {session ? (
+              <button
+                type="button"
+                disabled={watchMut.isPending}
+                onClick={() => watchMut.mutate()}
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
+                  watching
+                    ? "border-brand-500 bg-brand-50 text-brand-800 dark:bg-brand-950 dark:text-brand-200"
+                    : "border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-900"
+                }`}
+              >
+                {watching ? (
+                  <>
+                    <BellOff className="w-4 h-4" />
+                    Unwatch
+                  </>
+                ) : (
+                  <>
+                    <Bell className="w-4 h-4" />
+                    Watch updates
+                  </>
+                )}
+              </button>
+            ) : null}
+          </div>
+          {session && (
+            <p className="text-[11px] text-gray-500 -mt-1 mb-1">
+              When SMTP is enabled on the server, we email your account about updates to this outage
+              (shared cooldown with subscription alerts).
+            </p>
+          )}
           {data.event.cleared_at && (
             <p className="text-xs text-gray-500">
               <span className="font-medium">Cleared (Mauritius time): </span>

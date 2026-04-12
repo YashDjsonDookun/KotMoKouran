@@ -61,6 +61,13 @@ spec:
           ports:
             - containerPort: 8000
               name: http
+          env:
+            - name: KOTMOKOURAN_ADMIN_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kotmokouran-secrets
+                  key: admin_api_key
+                  optional: true
           volumeMounts: &vols
             - name: app-data
               mountPath: /app/state
@@ -108,6 +115,22 @@ spec:
           ports:
             - containerPort: 8501
               name: http
+          env:
+            # Optional: create secret first — kubectl create secret generic kotmokouran-secrets -n kotmokouran \
+            #   --from-literal=admin_password='...'
+            # For fail-closed behaviour add KOTMOKOURAN_ADMIN_REQUIRE_PASSWORD=1 (see docs/usage/admin-console.md).
+            - name: KOTMOKOURAN_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kotmokouran-secrets
+                  key: admin_password
+                  optional: true
+            - name: KOTMOKOURAN_ADMIN_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kotmokouran-secrets
+                  key: admin_api_key
+                  optional: true
           volumeMounts: *vols
           resources:
             requests:

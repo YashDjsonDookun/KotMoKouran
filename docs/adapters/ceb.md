@@ -18,6 +18,16 @@ var arDistrictLocations = { ... };
 
 `extract_district_data` (`parser.py`) regex-captures the `{ ... }` block, parses JSON (with a slash-escape fallback), yielding a **dict** whose keys are district identifiers and values are **HTML fragments** (table markup per district).
 
+## Stale rows and clearing
+
+After each successful fetch, the pipeline:
+
+- Assigns a stable **`event_id`** from normalized fields (including street text and the raw French date line in `description_raw` so distinct table rows do not collide).
+- **Deduplicates** multiple parser rows that would share the same key within one fetch.
+- Marks SQLite rows **cleared** when their `event_id` no longer appears on the current page **and** their **identity fingerprint** (district, locality, street, start time) does not match any row in the current fetch—so outages are not cleared solely because the key algorithm changed while CEB still lists the same notice.
+
+Operators who need a clean slate can reinitialize the database; see the root **README** section on resetting `state/kotmokouran.db`.
+
 ## Parse path
 
 For each district entry, `parse_district_table` walks `<tr>` / `<td>`: date text (French), locality, streets. `parse_french_date` interprets weekday/month names in Mauritius time (`Indian/Mauritius`). Results become `OutageCandidate` rows, then `normalize_candidates` in `normalizer.py` produces `OutageEvent` instances with stable `event_id` derivation via the engine.

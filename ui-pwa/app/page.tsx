@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Zap, Clock, AlertTriangle, RefreshCw, CheckCircle } from "lucide-react";
 import {
@@ -9,10 +10,27 @@ import {
 } from "@/lib/api";
 import type { OutageEvent } from "@/lib/api";
 import { OutageCard } from "@/components/OutageCard";
+import { useAuth } from "@/components/AuthProvider";
 import { useClientMounted } from "@/lib/useClientMounted";
+
+function preferDistrictsFirst<T extends { district?: string }>(
+  items: T[] | undefined,
+  preferred: string[]
+): T[] {
+  if (!items?.length || !preferred.length) return items ?? [];
+  const pref = new Set(preferred);
+  return [...items].sort((a, b) => {
+    const pa = pref.has(a.district || "") ? 0 : 1;
+    const pb = pref.has(b.district || "") ? 0 : 1;
+    if (pa !== pb) return pa - pb;
+    return (a.district || "").localeCompare(b.district || "");
+  });
+}
 
 export default function HomePage() {
   const mounted = useClientMounted();
+  const { profile } = useAuth();
+  const preferred = profile?.preferred_districts ?? [];
 
   const {
     data: active,
@@ -51,12 +69,33 @@ export default function HomePage() {
   const loadingUpcomingUi = !mounted || loadingUpcoming;
   const loadingClearedUi = !mounted || loadingCleared;
 
+  const activeSorted = useMemo(
+    () => preferDistrictsFirst(active, preferred),
+    [active, preferred]
+  );
+  const upcomingSorted = useMemo(
+    () => preferDistrictsFirst(upcoming, preferred),
+    [upcoming, preferred]
+  );
+  const clearedSorted = useMemo(
+    () => preferDistrictsFirst(clearedRecent, preferred),
+    [clearedRecent, preferred]
+  );
+
   return (
     <div className="space-y-6">
       <header className="text-center py-4">
         <h1 className="text-2xl font-bold text-brand-600">KotMoKouran</h1>
         <p className="text-sm text-gray-500 dark:text-gray-400">
           Power outage monitoring for Mauritius
+        </p>
+        <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1">
+          Viewing outages here is open to everyone—sign in only if you want saved places and alerts.
+          {preferred.length > 0 ? (
+            <span className="block mt-0.5 text-brand-600 dark:text-brand-400">
+              Showing your districts first (edit on Saved).
+            </span>
+          ) : null}
         </p>
         <p className="text-xs text-gray-400 dark:text-gray-500 max-w-md mx-auto mt-2 leading-relaxed">
           The <strong className="text-gray-600 dark:text-gray-400">When data was updated</strong>{" "}
@@ -108,9 +147,9 @@ export default function HomePage() {
           </div>
         ) : loadingActiveUi ? (
           <p className="text-gray-400 text-sm">Loading...</p>
-        ) : active && active.length > 0 ? (
+        ) : activeSorted.length > 0 ? (
           <div className="space-y-3">
-            {active.map((outage: OutageEvent) => (
+            {activeSorted.map((outage: OutageEvent) => (
               <OutageCard key={outage.event_id} outage={outage} />
             ))}
           </div>
@@ -136,9 +175,9 @@ export default function HomePage() {
           </div>
         ) : loadingUpcomingUi ? (
           <p className="text-gray-400 text-sm">Loading...</p>
-        ) : upcoming && upcoming.length > 0 ? (
+        ) : upcomingSorted.length > 0 ? (
           <div className="space-y-3">
-            {upcoming.slice(0, 5).map((outage: OutageEvent) => (
+            {upcomingSorted.slice(0, 5).map((outage: OutageEvent) => (
               <OutageCard key={outage.event_id} outage={outage} />
             ))}
           </div>
@@ -170,9 +209,9 @@ export default function HomePage() {
           </div>
         ) : loadingClearedUi ? (
           <p className="text-gray-400 text-sm">Loading…</p>
-        ) : clearedRecent && clearedRecent.length > 0 ? (
+        ) : clearedSorted.length > 0 ? (
           <div className="space-y-3">
-            {clearedRecent.slice(0, 8).map((outage: OutageEvent) => (
+            {clearedSorted.slice(0, 8).map((outage: OutageEvent) => (
               <OutageCard key={outage.event_id} outage={outage} />
             ))}
           </div>

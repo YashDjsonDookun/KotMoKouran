@@ -16,9 +16,9 @@ def test_init_creates_tables(tmp_path):
     conn.close()
 
     expected = {
-        "outage_events", "event_versions", "saved_addresses",
+        "outage_events", "event_versions", "users", "saved_addresses",
         "address_matches", "alert_subscriptions", "alert_deliveries",
-        "job_runs", "source_fetches",
+        "job_runs", "source_fetches", "watched_events", "watch_notification_log",
     }
     assert expected.issubset(tables)
 

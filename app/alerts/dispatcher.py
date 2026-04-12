@@ -15,6 +15,91 @@ from app.models.alert import AlertType, AlertChannel, AlertDelivery
 logger = get_logger("alerts.dispatcher")
 
 
+def _watch_recently_sent(
+    conn: sqlite3.Connection, user_id: str, event_id: str, cooldown_minutes: int
+) -> bool:
+    row = conn.execute(
+        """SELECT sent_at FROM watch_notification_log
+           WHERE user_id = ? AND event_id = ?
+           ORDER BY sent_at DESC LIMIT 1""",
+        (user_id, event_id),
+    ).fetchone()
+    if not row:
+        return False
+    try:
+        last_sent = datetime.fromisoformat(row["sent_at"])
+        elapsed = (datetime.now(timezone.utc) - last_sent).total_seconds() / 60
+        return elapsed < cooldown_minutes
+    except (ValueError, TypeError):
+        return False
+
+
+def _log_watch_notification(
+    conn: sqlite3.Connection,
+    user_id: str,
+    event_id: str,
+    alert_type: AlertType,
+    when: datetime,
+) -> None:
+    conn.execute(
+        """INSERT INTO watch_notification_log
+           (log_id, user_id, event_id, alert_type, sent_at)
+           VALUES (?, ?, ?, ?, ?)""",
+        (
+            uuid.uuid4().hex[:16],
+            user_id,
+            event_id,
+            alert_type.value,
+            when.isoformat(),
+        ),
+    )
+
+
+def _dispatch_watch_emails(
+    conn: sqlite3.Connection,
+    event_id: str,
+    alert_type: AlertType,
+    event_data: dict,
+    settings,
+    skip_user_ids: set[str],
+    now: datetime,
+) -> int:
+    if not settings.email.enabled:
+        return 0
+    synthetic_quiet = {
+        "quiet_hours_start": settings.alerts.quiet_hours_start,
+        "quiet_hours_end": settings.alerts.quiet_hours_end,
+    }
+    rows = conn.execute(
+        """SELECT w.user_id, u.email FROM watched_events w
+           JOIN users u ON u.user_id = w.user_id
+           WHERE w.event_id = ?""",
+        (event_id,),
+    ).fetchall()
+    sent = 0
+    from app.alerts.email import send_email_alert
+
+    for row in rows:
+        uid = row["user_id"]
+        if uid in skip_user_ids:
+            continue
+        if _in_quiet_hours(synthetic_quiet, now):
+            logger.debug("watch_skipped_quiet_hours", user_id=uid)
+            continue
+        if _watch_recently_sent(conn, uid, event_id, settings.alerts.cooldown_minutes):
+            logger.debug("watch_skipped_cooldown", user_id=uid)
+            continue
+        try:
+            result = send_email_alert(row["email"], alert_type, event_data)
+        except Exception as e:
+            logger.error("watch_email_failed", user_id=uid, error=str(e))
+            continue
+        if result == "sent":
+            _log_watch_notification(conn, uid, event_id, alert_type, now)
+            sent += 1
+    return sent
+
+
 def dispatch_alerts(
     event_id: str,
     alert_type: AlertType,
@@ -23,6 +108,8 @@ def dispatch_alerts(
     settings = get_settings()
     deliveries: list[AlertDelivery] = []
     now = datetime.now(timezone.utc)
+
+    notified_user_ids: set[str] = set()
 
     with get_connection() as conn:
         subs = conn.execute(
@@ -64,6 +151,10 @@ def dispatch_alerts(
                 result = _send(channel, sub_dict["recipient"], alert_type, event_data)
                 delivery.delivery_status = "sent"
                 delivery.provider_response = result
+                if result != "disabled":
+                    uid = sub_dict.get("user_id")
+                    if uid:
+                        notified_user_ids.add(uid)
             except Exception as e:
                 delivery.delivery_status = "failed"
                 delivery.provider_response = str(e)
@@ -73,7 +164,22 @@ def dispatch_alerts(
             _append_csv(delivery, settings)
             deliveries.append(delivery)
 
-    logger.info("dispatch_complete", deliveries=len(deliveries), alert_type=alert_type.value)
+        watch_sent = _dispatch_watch_emails(
+            conn,
+            event_id,
+            alert_type,
+            event_data,
+            settings,
+            notified_user_ids,
+            now,
+        )
+
+    logger.info(
+        "dispatch_complete",
+        deliveries=len(deliveries),
+        watch_emails=watch_sent,
+        alert_type=alert_type.value,
+    )
     return deliveries
 
 

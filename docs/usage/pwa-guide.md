@@ -2,6 +2,14 @@
 
 The UI lives in `ui-pwa/` (Next.js 14). In development, open http://localhost:3000 after `launch.sh dev` or `npm run dev`.
 
+## Guests and accounts
+
+**Guests** can use **Home**, **Search**, **Explorer**, and outage **detail** pages without signing in. **Saved** and **Alerts** require **Log in** or **Sign up** so locations and subscriptions stay private to each user.
+
+When signed in, **Saved** includes **My districts** (up to five) used to sort **Home** and to expand relevant districts first in **Explorer**; each saved address links to an **outage history** timeline. On an outage **detail** page, **Watch updates** adds a per-outage watch (email alerts require SMTP to be enabled on the server—see [Alerts](../features/alerts.md)).
+
+For how passwords, tokens, and saved addresses are protected—and what **operators** must configure for HTTPS and database safety—see **[Privacy, security, and trust](../security/privacy-and-trust.md)**.
+
 ## Production / LAN
 
 Build and serve:

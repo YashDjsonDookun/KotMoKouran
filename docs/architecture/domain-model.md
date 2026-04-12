@@ -10,9 +10,13 @@ Single logical outage row from a source. Key fields: `event_id`, `source_id`, `d
 
 Append-only history per `event_id`: `version_id`, `seen_at`, `raw_hash`, `normalized_hash`, `changed_fields` (comma-separated keys or `initial`), `raw_reference_path` pointing at the raw snapshot that produced the version.
 
+## User
+
+Registered account: `user_id`, `email` (unique), `password_hash` (Argon2), `created_at`. Drives ownership of saved addresses and subscriptions.
+
 ## SavedAddress
 
-User-scoped address book entry: `address_id`, optional `label`, `full_address_raw`, optional `district` / `locality` / `street`, `matching_mode` (default `fuzzy`), `active`, timestamps. `user_id` defaults to `default` in current APIs.
+User-scoped address book entry: `address_id`, **`user_id`** (owner), optional `label`, `full_address_raw`, optional `district` / `locality` / `street`, `matching_mode` (default `fuzzy`), `active`, timestamps. Legacy rows may still have `user_id = 'default'` from before per-user auth.
 
 ## AddressMatch
 
@@ -20,7 +24,7 @@ Links a saved address to an outage: `match_id`, `match_confidence` (0–1), `mat
 
 ## AlertSubscription
 
-`subscription_id`, `address_id`, `channel` (`email` / `telegram` / `webhook`), `recipient` (address, chat ID, or URL), `enabled`, optional per-subscription `quiet_hours_start` / `quiet_hours_end`, `created_at`.
+`subscription_id`, **`user_id`** (owner, aligned with the saved address), `address_id`, `channel` (`email` / `telegram` / `webhook`), `recipient` (address, chat ID, or URL), `enabled`, optional per-subscription `quiet_hours_start` / `quiet_hours_end`, `created_at`.
 
 ## AlertDelivery
 

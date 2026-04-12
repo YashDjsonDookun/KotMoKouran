@@ -2,10 +2,39 @@ from __future__ import annotations
 
 import enum
 import hashlib
+from collections.abc import Iterable, Mapping
 from datetime import datetime
-from typing import Optional
+from typing import Any, Optional
 
 from pydantic import BaseModel, Field, computed_field
+
+# (district, locality, street, start_time_iso) — stable across event_id algorithm changes.
+OutageIdentityFingerprint = tuple[str, str, str, str]
+
+
+def outage_identity_fingerprint(
+    district: str,
+    locality: str,
+    street_normalized: str,
+    street_text_raw: str,
+    start_time_iso: str | None,
+) -> OutageIdentityFingerprint:
+    """Match DB rows to the current fetch even when event_id differs."""
+    d = (district or "").strip().lower()
+    loc = (locality or "").strip().lower()
+    street = (street_normalized or street_text_raw or "").strip().lower()
+    st = (start_time_iso or "").strip()
+    return (d, loc, street, st)
+
+
+def outage_identity_fingerprint_from_row(row: Mapping[str, Any]) -> OutageIdentityFingerprint:
+    return outage_identity_fingerprint(
+        str(row.get("district") or ""),
+        str(row.get("locality") or ""),
+        str(row.get("street_normalized") or ""),
+        str(row.get("street_text_raw") or ""),
+        str(row.get("start_time") or "") or None,
+    )
 
 
 class OutageType(str, enum.Enum):
@@ -53,6 +82,16 @@ class OutageEvent(BaseModel):
             )
         return ""
 
+    def identity_fingerprint(self) -> OutageIdentityFingerprint:
+        start_iso = self.start_time.isoformat() if self.start_time else None
+        return outage_identity_fingerprint(
+            self.district,
+            self.locality,
+            self.street_normalized,
+            self.street_text_raw,
+            start_iso,
+        )
+
     def compute_record_hash(self) -> str:
         payload = (
             f"{self.source_id}|{self.district}|{self.locality}|"
@@ -74,6 +113,10 @@ class OutageEvent(BaseModel):
             f"{self.outage_type.value}|{time_bucket}|{street_part}|{date_line}"
         )
         return hashlib.sha256(payload.encode()).hexdigest()[:32]
+
+
+def build_fetch_identity_fingerprints(events: Iterable[OutageEvent]) -> frozenset[OutageIdentityFingerprint]:
+    return frozenset(e.identity_fingerprint() for e in events)
 
 
 class EventVersion(BaseModel):

@@ -38,7 +38,7 @@ alerts:
   daily_digest_hour: 7
 
 email:
-  enabled: false
+  enabled: true
   smtp_host: ""
   smtp_port: 587
   smtp_user: ""
@@ -71,5 +71,18 @@ api:
     - "http://localhost:3000"
     - "http://localhost:8501"
 
+# JWT signing for /auth/register and /auth/login. Override in production via
+# environment variable KOTMOKOURAN_JWT_SECRET (recommended).
+auth:
+  jwt_secret: "dev-only-set-kotmokouran-jwt-secret-in-production"
+  access_token_expire_minutes: 10080
+  password_min_length: 10
+
+# Admin JSON routes (/runs, /parser/failures, /jobs/run/*): API key from KOTMOKOURAN_ADMIN_API_KEY.
+# JWT lifetime for POST /auth/admin/token (Swagger "Authorize"); user JWTs use auth.access_token_expire_minutes.
+admin_api:
+  access_token_expire_minutes: 720
+
+# Streamlit admin UI port (launch scripts); not read by app.core.config — documented for operators.
 admin:
   port: 8501

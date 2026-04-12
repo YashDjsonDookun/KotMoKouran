@@ -46,6 +46,7 @@ services:
       - api
     restart: unless-stopped
 
+  # In .env: KOTMOKOURAN_ADMIN_PASSWORD (Streamlit UI), KOTMOKOURAN_ADMIN_API_KEY (API + optional Streamlit HTTP).
   admin:
     build:
       context: .
